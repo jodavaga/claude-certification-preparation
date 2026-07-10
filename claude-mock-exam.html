@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Certification Mock Exam</title>
+<style>
+  :root{
+    --bg:#faf9f5; --card:#ffffff; --ink:#1f1e1c; --muted:#6e6a63; --line:#e8e4dc;
+    --accent:#d97757; --accent-dk:#b85c3e; --good:#2e7d32; --good-bg:#e8f3e9;
+    --bad:#c62828; --bad-bg:#fbeaea; --flag:#e6a817; --flag-bg:#fdf3d7;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+  .wrap{max-width:980px;margin:0 auto;padding:24px 20px 80px}
+  h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:600}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px;margin-bottom:18px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .btn{display:inline-block;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:10px 18px;font-size:15px;cursor:pointer;transition:.15s}
+  .btn:hover{border-color:var(--accent);color:var(--accent-dk)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .btn.primary:hover{background:var(--accent-dk);color:#fff}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .muted{color:var(--muted)}
+  .pill{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.03em;border-radius:999px;padding:3px 10px;background:#f0ece4;color:#7a5c3f}
+  #hdr{position:sticky;top:0;z-index:10;background:rgba(250,249,245,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);display:none}
+  #hdr .in{max-width:980px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px 20px}
+  #timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:20px;padding:4px 14px;border-radius:8px;background:#f0ece4}
+  #timer.low{background:var(--bad-bg);color:var(--bad);animation:pulse 1s infinite}
+  @keyframes pulse{50%{opacity:.55}}
+  #prog{flex:1;height:6px;background:#eee7db;border-radius:3px;overflow:hidden}
+  #prog>div{height:100%;background:var(--accent);width:0;transition:width .2s}
+  .dom-row{display:flex;align-items:center;gap:10px;margin:8px 0}
+  .dom-row .bar{flex:1;height:10px;background:#f0ece4;border-radius:5px;overflow:hidden}
+  .dom-row .bar>div{height:100%;background:var(--accent)}
+  .dom-row .nm{width:330px;font-size:14px}
+  .dom-row .pc{width:110px;text-align:right;font-size:13px;color:var(--muted)}
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+  @media(max-width:640px){.modes{grid-template-columns:1fr}.dom-row .nm{width:150px}}
+  .mode{border:2px solid var(--line);border-radius:12px;padding:18px;cursor:pointer;transition:.15s}
+  .mode:hover{border-color:var(--accent)}
+  .mode h3{margin-bottom:6px}
+  /* loader */
+  #drop{border:2px dashed #cfc7b8;border-radius:14px;padding:44px 24px;text-align:center;cursor:pointer;transition:.15s}
+  #drop.over{border-color:var(--accent);background:#fdf5f1}
+  #drop .big{font-size:40px;margin-bottom:10px}
+  .err{background:var(--bad-bg);color:var(--bad);border-radius:10px;padding:12px 16px;margin-top:14px;font-size:14px}
+  code{background:#f0ece4;border-radius:4px;padding:1px 6px;font-size:13px}
+  /* question */
+  .q-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+  .scenario{background:#f7f4ee;border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:14px 16px;margin-bottom:16px;font-size:15px;white-space:pre-line}
+  .qtext{font-weight:700;font-size:17px;margin-bottom:16px}
+  .opt{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--line);border-radius:10px;padding:13px 15px;margin-bottom:10px;cursor:pointer;transition:.12s;font-size:15px}
+  .opt:hover{border-color:#cfc7b8}
+  .opt .ltr{flex:0 0 26px;height:26px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+  .opt.sel{border-color:var(--accent);background:#fdf5f1}
+  .opt.sel .ltr{background:var(--accent);border-color:var(--accent);color:#fff}
+  .opt.correct{border-color:var(--good);background:var(--good-bg)}
+  .opt.correct .ltr{background:var(--good);border-color:var(--good);color:#fff}
+  .opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+  .opt.wrong .ltr{background:var(--bad);border-color:var(--bad);color:#fff}
+  .opt.locked{cursor:default}
+  .explain{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:14px;background:#fbfaf7;font-size:14.5px;white-space:pre-line}
+  .explain b{color:var(--good)}
+  .nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+  .flagbtn.on{background:var(--flag-bg);border-color:var(--flag);color:#8a6206}
+  .palette{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px}
+  .pal{height:36px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--muted)}
+  .pal.answered{background:#efe9df;color:var(--ink)}
+  .pal.cur{outline:2px solid var(--accent);color:var(--accent-dk)}
+  .pal.flagged{background:var(--flag-bg);border-color:var(--flag);color:#8a6206}
+  .pal.good{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+  .pal.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+  .score-big{font-size:52px;font-weight:700;font-family:Georgia,serif}
+  .verdict{font-size:18px;font-weight:700;padding:6px 16px;border-radius:999px;display:inline-block;margin-left:12px}
+  .verdict.pass{background:var(--good-bg);color:var(--good)}
+  .verdict.fail{background:var(--bad-bg);color:var(--bad)}
+  .filters{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}
+  .filters .btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .rev-item{border-top:1px solid var(--line);padding-top:20px;margin-top:20px}
+  .tag{font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;margin-right:6px}
+  .tag.ok{background:var(--good-bg);color:var(--good)}
+  .tag.ko{background:var(--bad-bg);color:var(--bad)}
+  .tag.skip{background:#f0ece4;color:var(--muted)}
+</style>
+</head>
+<body>
+<div id="hdr"><div class="in">
+  <strong id="hdr-title" style="font-family:Georgia,serif">Mock Exam</strong>
+  <div id="prog"><div></div></div>
+  <span id="qcount" class="muted" style="font-size:14px"></span>
+  <span id="timer">--:--</span>
+</div></div>
+<div class="wrap"><div id="app"></div></div>
+<input type="file" id="fileInput" accept=".md,.markdown,.txt" style="display:none">
+
+<script>
+"use strict";
+const DOMAINS = {
+  0:{name:"General / Untagged", w:"—"},
+  1:{name:"Agentic Architecture & Orchestration", w:"27%"},
+  2:{name:"Tool Design & MCP Integration", w:"18%"},
+  3:{name:"Claude Code Configuration & Workflows", w:"20%"},
+  4:{name:"Prompt Engineering & Structured Output", w:"20%"},
+  5:{name:"Context Management & Reliability", w:"15%"}
+};
+const PASS_PCT = 70;
+const MIN_PER_Q = 1.5;
+const LETTERS = ["A","B","C","D"];
+let BANK = null;   // {name, questions:[{d,s,q,o,a,x}]}
+let S = null;      // session state
+let loadError = "";
+
+/* ---------- Markdown bank parser ---------- */
+function stripMd(t){return t.replace(/\*\*/g,"").replace(/^\s*[—–-]\s*/,"").trim();}
+function parseBank(text, name){
+  const lines = text.split(/\r?\n/);
+  const qs = []; const errs = [];
+  let domain = 0, block = null, qNo = 0;
+  const flush = () => {
+    if(!block) return;
+    qNo++;
+    const q = parseBlock(block, domain);
+    if(q) qs.push(q); else errs.push(qNo);
+    block = null;
+  };
+  for(const ln of lines){
+    const dm = ln.match(/^##\s+Domain\s+(\d)\b/i);
+    if(dm){ flush(); domain = Math.min(5, parseInt(dm[1])); continue; }
+    if(/^###\s+Question/i.test(ln)){ flush(); block = []; continue; }
+    if(/^##\s/.test(ln)){ flush(); domain = 0; continue; }
+    if(block) block.push(ln);
+  }
+  flush();
+  if(!qs.length) throw new Error("No questions found. Expected '### Question' blocks with options '- **A.** …' and a <details> answer block.");
+  return {name, questions:qs, skipped:errs};
+}
+function parseBlock(blockLines, domain){
+  const text = blockLines.join("\n");
+  const di = text.search(/<details>/i);
+  if(di < 0) return null;
+  const body = text.slice(0, di);
+  let det = text.slice(di).replace(/<\/?details>/gi,"").replace(/<summary>[\s\S]*?<\/summary>/i,"");
+  const am = det.match(/\*\*([A-D])\*\*/);
+  if(!am) return null;
+  const a = LETTERS.indexOf(am[1]);
+  let x = det.slice(det.indexOf(am[0]) + am[0].length);
+  x = x.split("\n").filter(l=>!/^\s*>/.test(l)).join("\n");
+  x = stripMd(x).replace(/\n{2,}/g,"\n").trim();
+  // options
+  const bl = body.split("\n");
+  const opts = []; let firstOpt = -1;
+  for(let i=0;i<bl.length;i++){
+    const om = bl[i].match(/^\s*-\s+\*\*([A-D])[.)]\*\*\s*(.*)/);
+    if(om){ opts.push(stripMd(om[2])); if(firstOpt<0) firstOpt=i; }
+    else if(opts.length && bl[i].trim() && !/^\s*-/.test(bl[i])){ opts[opts.length-1] += " " + stripMd(bl[i]); }
+  }
+  if(opts.length !== 4 || firstOpt < 0 || a < 0) return null;
+  // question line: last bold-only line before options
+  let qIdx = -1;
+  for(let i=firstOpt-1;i>=0;i--){
+    if(/^\s*\*\*.+\*\*\s*$/.test(bl[i])){ qIdx = i; break; }
+  }
+  let qText, sLines;
+  if(qIdx >= 0){ qText = stripMd(bl[qIdx]); sLines = bl.slice(0,qIdx); }
+  else { // fallback: last non-empty line before options
+    let i = firstOpt-1; while(i>=0 && !bl[i].trim()) i--;
+    if(i<0) return null;
+    qText = stripMd(bl[i]); sLines = bl.slice(0,i);
+  }
+  let s = sLines.join("\n").replace(/\*\*Scenario:\*\*\s*/i,"").trim();
+  s = stripMd(s).replace(/\n{2,}/g,"\n");
+  if(!qText) return null;
+  return {d:domain, s:s||"—", q:qText, o:opts, a, x:x||"(no explanation provided)"};
+}
+
+/* ---------- helpers ---------- */
+function shuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function esc(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function el(id){return document.getElementById(id);}
+function fmtTime(sec){const m=Math.floor(sec/60),s=sec%60;return m+":"+String(s).padStart(2,"0");}
+function examSeconds(){return Math.ceil(BANK.questions.length*MIN_PER_Q)*60;}
+
+/* ---------- bank loading ---------- */
+function loadFile(file){
+  const r = new FileReader();
+  r.onload = () => {
+    try{ BANK = parseBank(r.result, file.name); loadError=""; }
+    catch(e){ loadError = e.message; BANK = null; }
+    renderStart();
+  };
+  r.readAsText(file);
+}
+el("fileInput").addEventListener("change", e=>{ if(e.target.files[0]) loadFile(e.target.files[0]); e.target.value=""; });
+
+/* ---------- screens ---------- */
+function renderStart(){
+  if(S && S.timerId) clearInterval(S.timerId);
+  S = null;
+  el("hdr").style.display="none";
+  if(!BANK){ renderLoader(); return; }
+  const n = BANK.questions.length;
+  const mins = Math.ceil(n*MIN_PER_Q);
+  const counts = {};
+  BANK.questions.forEach(q=>counts[q.d]=(counts[q.d]||0)+1);
+  let doms="";
+  Object.keys(counts).sort().forEach(k=>{
+    doms += `<div class="dom-row"><span class="nm">${k==0?"":"D"+k+": "}${DOMAINS[k].name}</span>
+      <div class="bar"><div style="width:${Math.round(counts[k]/n*100)}%"></div></div>
+      <span class="pc">${counts[k]}q (${Math.round(counts[k]/n*100)}%)</span></div>`;
+  });
+  const skipNote = BANK.skipped && BANK.skipped.length
+    ? `<p class="muted" style="font-size:13px;margin-top:8px">⚠️ ${BANK.skipped.length} block(s) could not be parsed and were skipped.</p>` : "";
+  el("app").innerHTML=`
+  <div class="card" style="text-align:center;padding:40px">
+    <span class="pill">MOCK EXAM</span>
+    <h1 style="font-size:34px;margin:14px 0 8px">Claude Certification Mock Exam</h1>
+    <p class="muted">Bank: <strong>${esc(BANK.name)}</strong> · ${n} questions · ${mins} minutes in exam mode · pass mark ${PASS_PCT}%</p>
+    <div style="margin-top:14px"><button class="btn" onclick="BANK=null;renderStart()">↺ Load a different bank</button></div>
+  </div>
+  <div class="card"><h2 style="margin-bottom:12px">Question distribution</h2>${doms}${skipNote}</div>
+  <div class="card">
+    <h2>Choose a mode</h2>
+    <div class="modes">
+      <div class="mode" onclick="begin('exam')">
+        <h3>🕐 Exam mode</h3>
+        <p class="muted" style="font-size:14px">${mins}-minute countdown, no feedback until you submit. Auto-submits at 0:00. Simulates real exam conditions.</p>
+      </div>
+      <div class="mode" onclick="begin('practice')">
+        <h3>📖 Practice mode</h3>
+        <p class="muted" style="font-size:14px">Untimed. Immediate feedback and full explanation after each answer. Best for studying.</p>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderLoader(){
+  el("app").innerHTML=`
+  <div class="card" style="text-align:center;padding:40px">
+    <span class="pill">MOCK EXAM</span>
+    <h1 style="font-size:34px;margin:14px 0 8px">Claude Certification Mock Exam</h1>
+    <p class="muted">Load a markdown question bank to begin.</p>
+  </div>
+  <div class="card">
+    <div id="drop" onclick="el('fileInput').click()">
+      <div class="big">📄</div>
+      <strong>Drop a question-bank .md file here</strong>
+      <p class="muted" style="margin-top:6px;font-size:14px">or click to browse — e.g., <code>exam-bank-1.md</code>, <code>exam-bank-2.md</code></p>
+    </div>
+    ${loadError?`<div class="err"><strong>Could not load bank:</strong> ${esc(loadError)}</div>`:""}
+    <p class="muted" style="font-size:13px;margin-top:16px">
+      Expected format (same as the provided banks): <code>## Domain N: name</code> section headers,
+      <code>### Question</code> blocks with a <code>**Scenario:**</code> paragraph, a bold question line,
+      options <code>- **A.**</code> … <code>- **D.**</code>, and a <code>&lt;details&gt;</code> block whose first
+      bold letter (<code>**B**</code>) is the correct answer followed by the explanation.
+      Files without domain headers (e.g., the original <code>exam-questions-1.md</code>) also load — questions score under "General".
+    </p>
+  </div>`;
+  const dz = el("drop");
+  ["dragover","dragenter"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add("over");}));
+  ["dragleave","drop"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove("over");}));
+  dz.addEventListener("drop",e=>{ const f=e.dataTransfer.files[0]; if(f) loadFile(f); });
+}
+
+function buildSession(mode){
+  const qs = shuffle(BANK.questions).map(q=>{
+    const perm = shuffle([0,1,2,3]);
+    return {d:q.d, s:q.s, q:q.q, o:perm.map(i=>q.o[i]), a:perm.indexOf(q.a), x:q.x};
+  });
+  S = {mode, qs, cur:0, answers:new Array(qs.length).fill(null),
+       flags:new Set(), revealed:new Array(qs.length).fill(false),
+       timeLeft:examSeconds(), timerId:null, done:false, started:Date.now()};
+}
+
+function startTimer(){
+  const t=el("timer");
+  if(S.mode!=="exam"){t.style.display="none";return;}
+  t.style.display="";
+  t.classList.remove("low");
+  S.timerId=setInterval(()=>{
+    S.timeLeft--;
+    t.textContent=fmtTime(S.timeLeft);
+    if(S.timeLeft<=300) t.classList.add("low");
+    if(S.timeLeft<=0){clearInterval(S.timerId);finish(true);}
+  },1000);
+  t.textContent=fmtTime(S.timeLeft);
+}
+
+function begin(mode){buildSession(mode);el("hdr").style.display="block";el("hdr-title").textContent=(mode==="exam"?"Exam mode":"Practice mode");startTimer();renderQ();window.scrollTo(0,0);}
+
+function renderQ(){
+  const i=S.cur, q=S.qs[i], ans=S.answers[i], rev=S.revealed[i];
+  el("qcount").textContent=(i+1)+" / "+S.qs.length;
+  el("prog").firstElementChild.style.width=(S.answers.filter(a=>a!==null).length/S.qs.length*100)+"%";
+  const locked = S.mode==="practice" && rev;
+  let opts="";
+  q.o.forEach((o,oi)=>{
+    let cls="opt";
+    if(locked){
+      cls+=" locked";
+      if(oi===q.a) cls+=" correct";
+      else if(oi===ans) cls+=" wrong";
+    } else if(ans===oi) cls+=" sel";
+    opts+=`<div class="${cls}" onclick="pick(${oi})"><span class="ltr">${LETTERS[oi]}</span><span>${esc(o)}</span></div>`;
+  });
+  let fb="";
+  if(locked){
+    fb=`<div class="explain">${ans===q.a?"<b>✔ Correct.</b> ":"<b style='color:var(--bad)'>✘ Incorrect — correct answer: "+LETTERS[q.a]+".</b> "}${esc(q.x)}</div>`;
+  }
+  let pal="";
+  S.qs.forEach((_,pi)=>{
+    let c="pal";
+    if(S.mode==="practice"&&S.revealed[pi]) c+=S.answers[pi]===S.qs[pi].a?" good":" bad";
+    else if(S.answers[pi]!==null) c+=" answered";
+    if(S.flags.has(pi)) c+=" flagged";
+    if(pi===i) c+=" cur";
+    pal+=`<button class="${c}" onclick="goTo(${pi})">${pi+1}</button>`;
+  });
+  const answered=S.answers.filter(a=>a!==null).length;
+  el("app").innerHTML=`
+  <div class="card">
+    <div class="q-top">
+      <span class="pill">${q.d==0?"":"D"+q.d+" · "}${DOMAINS[q.d].name}</span>
+      <button class="btn flagbtn ${S.flags.has(i)?"on":""}" onclick="toggleFlag()">🚩 ${S.flags.has(i)?"Flagged":"Flag"}</button>
+    </div>
+    <div class="scenario"><strong>Scenario.</strong> ${esc(q.s)}</div>
+    <div class="qtext">${esc(q.q)}</div>
+    ${opts}${fb}
+    <div class="nav">
+      <button class="btn" onclick="goTo(${i-1})" ${i===0?"disabled":""}>← Previous</button>
+      <div style="display:flex;gap:10px">
+        ${i<S.qs.length-1?`<button class="btn primary" onclick="goTo(${i+1})">Next →</button>`:""}
+        <button class="btn ${i===S.qs.length-1?"primary":""}" onclick="confirmFinish()">Submit exam</button>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-size:14px" class="muted">
+      <span>Question map</span><span>${answered}/${S.qs.length} answered · ${S.flags.size} flagged</span>
+    </div>
+    <div class="palette">${pal}</div>
+  </div>`;
+}
+
+function pick(oi){
+  const i=S.cur;
+  if(S.mode==="practice"&&S.revealed[i])return;
+  S.answers[i]=oi;
+  if(S.mode==="practice")S.revealed[i]=true;
+  renderQ();
+}
+function toggleFlag(){S.flags.has(S.cur)?S.flags.delete(S.cur):S.flags.add(S.cur);renderQ();}
+function goTo(i){if(i<0||i>=S.qs.length)return;S.cur=i;renderQ();window.scrollTo(0,0);}
+function confirmFinish(){
+  const un=S.answers.filter(a=>a===null).length;
+  if(un>0&&!confirm(un+" question(s) are unanswered. Submit anyway?"))return;
+  finish(false);
+}
+
+function finish(auto){
+  if(S.done)return;S.done=true;
+  if(S.timerId)clearInterval(S.timerId);
+  el("hdr").style.display="none";
+  const n=S.qs.length;
+  let correct=0;
+  const byDom={};
+  S.qs.forEach((q,i)=>{
+    if(!byDom[q.d])byDom[q.d]={c:0,t:0};
+    byDom[q.d].t++;if(S.answers[i]===q.a){correct++;byDom[q.d].c++;}
+  });
+  const pct=Math.round(correct/n*100);
+  const pass=pct>=PASS_PCT;
+  const usedSec=S.mode==="exam"?(examSeconds()-Math.max(S.timeLeft,0)):Math.round((Date.now()-S.started)/1000);
+  let doms="";
+  Object.keys(byDom).sort().forEach(k=>{
+    const d=byDom[k],p=d.t?Math.round(d.c/d.t*100):0;
+    doms+=`<div class="dom-row"><span class="nm">${k==0?"":"D"+k+": "}${DOMAINS[k].name}</span>
+      <div class="bar"><div style="width:${p}%;background:${p>=PASS_PCT?"var(--good)":"var(--bad)"}"></div></div>
+      <span class="pc">${d.c}/${d.t} (${p}%)</span></div>`;
+  });
+  el("app").innerHTML=`
+  <div class="card" style="text-align:center;padding:40px">
+    ${auto?'<p class="muted" style="margin-bottom:8px">⏰ Time expired — auto-submitted.</p>':""}
+    <span class="score-big">${pct}%</span><span class="verdict ${pass?"pass":"fail"}">${pass?"PASS":"FAIL"}</span>
+    <p class="muted" style="margin-top:10px">${correct} of ${n} correct · time used ${fmtTime(usedSec)} · pass mark ${PASS_PCT}% · bank: ${esc(BANK.name)}</p>
+    <div style="margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="btn primary" onclick="renderStart()">Take another attempt</button>
+      <button class="btn" onclick="BANK=null;renderStart()">Load a different bank</button>
+    </div>
+  </div>
+  <div class="card"><h2 style="margin-bottom:12px">Performance by domain</h2>${doms}
+    <p class="muted" style="font-size:13px;margin-top:10px">Domains below ${PASS_PCT}% deserve focused review before the real exam.</p></div>
+  <div class="card">
+    <h2>Review answers</h2>
+    <div class="filters">
+      <button class="btn on" data-f="all" onclick="setFilter('all',this)">All (${n})</button>
+      <button class="btn" data-f="wrong" onclick="setFilter('wrong',this)">Incorrect (${n-correct})</button>
+      <button class="btn" data-f="flag" onclick="setFilter('flag',this)">Flagged (${S.flags.size})</button>
+    </div>
+    <div id="review"></div>
+  </div>`;
+  renderReview("all");
+}
+
+function setFilter(f,btn){document.querySelectorAll(".filters .btn").forEach(b=>b.classList.remove("on"));btn.classList.add("on");renderReview(f);}
+
+function renderReview(f){
+  let html="";
+  S.qs.forEach((q,i)=>{
+    const ans=S.answers[i],ok=ans===q.a;
+    if(f==="wrong"&&ok)return;
+    if(f==="flag"&&!S.flags.has(i))return;
+    let opts="";
+    q.o.forEach((o,oi)=>{
+      let cls="opt locked";
+      if(oi===q.a)cls+=" correct";else if(oi===ans)cls+=" wrong";
+      opts+=`<div class="${cls}"><span class="ltr">${LETTERS[oi]}</span><span>${esc(o)}</span></div>`;
+    });
+    html+=`<div class="rev-item">
+      <div style="margin-bottom:10px">
+        <span class="tag ${ans===null?"skip":ok?"ok":"ko"}">${ans===null?"SKIPPED":ok?"CORRECT":"INCORRECT"}</span>
+        <span class="pill">Q${i+1}${q.d==0?"":" · D"+q.d} ${DOMAINS[q.d].name}</span>
+        ${S.flags.has(i)?'<span class="tag" style="background:var(--flag-bg);color:#8a6206">🚩 FLAGGED</span>':""}
+      </div>
+      <div class="scenario">${esc(q.s)}</div>
+      <div class="qtext" style="font-size:15.5px">${esc(q.q)}</div>
+      ${opts}
+      <div class="explain"><b>Why ${LETTERS[q.a]}:</b> ${esc(q.x)}</div>
+    </div>`;
+  });
+  el("review").innerHTML=html||'<p class="muted">Nothing to show for this filter.</p>';
+}
+
+document.addEventListener("keydown",e=>{
+  if(!S||S.done)return;
+  if(e.key==="ArrowRight")goTo(S.cur+1);
+  else if(e.key==="ArrowLeft")goTo(S.cur-1);
+  else if(["1","2","3","4"].includes(e.key))pick(parseInt(e.key)-1);
+});
+
+renderStart();
+</script>
+</body>
+</html>
